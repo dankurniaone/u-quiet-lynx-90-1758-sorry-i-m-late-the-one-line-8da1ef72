@@ -1,31 +1,31 @@
 import os
 
-LINE = "Sorry, I sent 'on my way' to your mum by mistake again, actually went, and got tea and questions about us."
+LINE = (
+    "Sorry, boss, your 'quick call?' arrived while I was holding "
+    "my resignation letter, and neither of us was ready to send first."
+)
 
 
-def write_line(folder):
-    os.makedirs(folder, exist_ok=True)
-    with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
-
-
-def output_folders():
-    folders = [os.environ.get("MAKEFUN_OUTPUT_DIR"), "/output", "output"]
-    seen = []
-    for folder in folders:
-        if folder and folder not in seen:
-            seen.append(folder)
-    return seen
-
-
-def main():
-    for folder in output_folders():
+def write_entry():
+    assert 1 <= len(LINE) <= 160
+    targets = []
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if out_dir:
+        targets.append(os.path.join(out_dir, "entry.txt"))
+    for extra in ("/output/entry.txt", os.path.join("output", "entry.txt")):
+        if extra not in targets:
+            targets.append(extra)
+    for path in targets:
         try:
-            write_line(folder)
+            parent = os.path.dirname(path)
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(LINE + "\n")
         except OSError:
-            pass
-    print(LINE)
+            continue
 
 
 if __name__ == "__main__":
-    main()
+    write_entry()
+    print(LINE)
